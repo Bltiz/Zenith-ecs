@@ -1,0 +1,56 @@
+# Build output
+build/
+build_*/
+out/
+bin/
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# CMake artefacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+!*Config.cmake
+
+# Compiled object files
+*.o
+*.obj
+
+# Asset pipeline output
+*.ztex
+*.zsound
+
+# IDE / editor
+.vscode/
+.vs/
+.idea/
+*.user
+*.suo
+*.ncb
+*.sdf
+*.opensdf
+*.aps
+*.vcxproj.user
+*.sln
+*.vcxproj
+*.vcxproj.filters
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Lua byte-code
+*.luac

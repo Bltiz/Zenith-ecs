@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # ── Linux (GCC 12) ─────────────────────────────────────────────────────────
+  linux-gcc:
+    name: Linux / GCC 12
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GCC 12
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++-12 cmake ninja-build
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-12 100
+
+      - name: Configure (tests + examples, no tools)
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITH_BUILD_TOOLS=OFF \
+            -DZENITH_BUILD_EXAMPLES=ON \
+            -DZENITH_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Benchmark (smoke run)
+        run: ./build/examples/benchmark/benchmark
+
+  # ── Linux (Clang 15) ───────────────────────────────────────────────────────
+  linux-clang:
+    name: Linux / Clang 15
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Clang 15
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang-15 cmake ninja-build
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-15 100
+
+      - name: Configure
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DZENITH_BUILD_TOOLS=OFF \
+            -DZENITH_BUILD_EXAMPLES=ON \
+            -DZENITH_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  # ── Windows (MSVC 2022) ────────────────────────────────────────────────────
+  windows-msvc:
+    name: Windows / MSVC 2022
+    runs-on: windows-2022
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -B build `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DZENITH_BUILD_TOOLS=OFF `
+            -DZENITH_BUILD_EXAMPLES=ON `
+            -DZENITH_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build --build-config Release --output-on-failure
